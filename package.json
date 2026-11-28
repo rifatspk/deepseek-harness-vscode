@@ -1,0 +1,225 @@
+{
+  "name": "deepseek-harness-vscode",
+  "displayName": "DeepSeek Harness for VS Code",
+  "description": "Run the DeepSeek Harness (dsh) coding agent inside VS Code. Auto-starts dsh web for the opened folder and resumes that folder's chat — no browser required.",
+  "version": "0.3.0",
+  "publisher": "rifatspk",
+  "author": {
+    "name": "Mohammad Rifat Khan",
+    "url": "https://github.com/rifatspk"
+  },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rifatspk/deepseek-harness-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rifatspk/deepseek-harness-vscode/issues"
+  },
+  "homepage": "https://github.com/rifatspk/deepseek-harness-vscode#readme",
+  "engines": {
+    "vscode": "^1.144.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "deepseek-harness",
+    "agent",
+    "chat",
+    "coding agent",
+    "harness",
+    "vscode",
+    "vscode-extension"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "DeepSeek Harness runs the dsh agent, which can read and modify workspace files and execute commands. Only use it in trusted workspaces."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "DeepSeek Harness needs a local workspace folder for the dsh process."
+    }
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:dsh.chatView",
+    "onCommand:dsh.openChat",
+    "onCommand:dsh.newChat",
+    "onCommand:dsh.startServer",
+    "onCommand:dsh.stopServer",
+    "onCommand:dsh.restartServer",
+    "onCommand:dsh.showLogs",
+    "onCommand:dsh.openInBrowser",
+    "onCommand:dsh.openSettings"
+  ],
+  "scripts": {
+    "build": "tsc -p ./",
+    "typecheck": "tsc -p ./ --noEmit",
+    "test": "npm run build && node --test test/*.test.js",
+    "test:integration": "npm run build && node test/integration/run.js",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.144.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.0",
+    "typescript": "^5.9.3"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dshContainer",
+          "title": "DeepSeek Harness",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "dshContainer": [
+        {
+          "type": "webview",
+          "id": "dsh.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "dsh.openChat",
+        "title": "DeepSeek Harness: Open Chat",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "dsh.newChat",
+        "title": "DeepSeek Harness: New Chat",
+        "icon": "$(add)"
+      },
+      {
+        "command": "dsh.startServer",
+        "title": "DeepSeek Harness: Start Server"
+      },
+      {
+        "command": "dsh.stopServer",
+        "title": "DeepSeek Harness: Stop Server"
+      },
+      {
+        "command": "dsh.restartServer",
+        "title": "DeepSeek Harness: Restart Server",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dsh.showLogs",
+        "title": "DeepSeek Harness: Show Server Logs"
+      },
+      {
+        "command": "dsh.openInBrowser",
+        "title": "DeepSeek Harness: Open UI in Browser"
+      },
+      {
+        "command": "dsh.openSettings",
+        "title": "DeepSeek Harness: Open Settings"
+      },
+      {
+        "command": "dsh.statusMenu",
+        "title": "DeepSeek Harness: Server Menu"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "dsh.openChat",
+          "when": "view == dsh.chatView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dsh.newChat",
+          "when": "view == dsh.chatView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dsh.restartServer",
+          "when": "view == dsh.chatView",
+          "group": "navigation@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dsh.statusMenu",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "dsh.openChat",
+        "key": "ctrl+alt+d",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "DeepSeek Harness",
+      "properties": {
+        "dsh.path": {
+          "type": "string",
+          "default": "dsh",
+          "scope": "machine-overridable",
+          "description": "The dsh command or full path to the executable. A bare name such as `dsh` is resolved from PATH. On Windows, `dsh.cmd` is used when available."
+        },
+        "dsh.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "web",
+            "--no-open"
+          ],
+          "description": "Launcher arguments for `dsh web`. The extension owns the profile, the loopback port, and `--no-open`; it rejects flags that move the listener off plain loopback HTTP."
+        },
+        "dsh.port": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535,
+          "scope": "machine-overridable",
+          "description": "Port for the internal `dsh web` listener. 0 lets the operating system choose a free port, which is recommended when several VS Code windows use DSH."
+        },
+        "dsh.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start `dsh web` automatically when VS Code opens a folder."
+        },
+        "dsh.reuseSession": {
+          "type": "boolean",
+          "default": true,
+          "description": "Resume the most recently updated chat recorded for the opened folder. When off, every window starts with a new chat."
+        },
+        "dsh.autoOpenChat": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the chat editor tab automatically when the extension activates."
+        },
+        "dsh.maxRestarts": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many times to restart `dsh web` automatically after it crashes before asking the user."
+        }
+      }
+    }
+  }
+}
